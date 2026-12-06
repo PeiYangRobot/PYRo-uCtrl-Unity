@@ -164,8 +164,8 @@ target_link_libraries(PYRo PUBLIC stm32cubemx dsppp_lib)
 
 if (TARGET SEGGER_RTT)
     target_sources(PYRo PRIVATE
-            Debug/EDT/edt_rtt.c
-            Debug/EDT/edt_scope.c
+            Debug/EDT/edt_rtt.cpp
+            Debug/EDT/edt_scope.cpp
             Debug/EDT/pyro_edt_task.cpp
     )
     target_include_directories(PYRo PUBLIC
