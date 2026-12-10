@@ -157,8 +157,10 @@ target_include_directories(PYRo PUBLIC
 )
 
 
-# VQF 及其在本文件实例化的滤波模板沿用 IMU_Module 的编译优化等级。
-set_source_files_properties(Algorithm/VQF/pyro_algo_vqf_eskf.cpp PROPERTIES COMPILE_OPTIONS "-O2")
+# 设置算法库的编译优化等级为02，优化运算效率
+get_target_property(pyro_algorithm_sources PYRo SOURCES)
+list(FILTER pyro_algorithm_sources INCLUDE REGEX "^Algorithm/")
+set_property(SOURCE ${pyro_algorithm_sources} APPEND PROPERTY COMPILE_OPTIONS -O2)
 
 target_link_libraries(PYRo PUBLIC stm32cubemx dsppp_lib)
 
