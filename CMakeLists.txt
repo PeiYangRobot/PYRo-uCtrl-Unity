@@ -55,6 +55,7 @@ target_sources(PYRo PRIVATE
         # --- Component ---
         Component/Motor/pyro_dji_motor_drv.cpp
         Component/Motor/pyro_dm_motor_drv.cpp
+        Component/Motor/pyro_cybergear_motor_drv.cpp
         Component/Motor/pyro_motor_base.cpp
         Component/Powermeter/pyro_powermeter.cpp
         Component/RC/pyro_dr16_rc_drv.cpp
@@ -161,15 +162,17 @@ target_include_directories(PYRo PUBLIC
 )
 
 
-# VQF 及其在本文件实例化的滤波模板沿用 IMU_Module 的编译优化等级。
-set_source_files_properties(Algorithm/VQF/pyro_algo_vqf_eskf.cpp PROPERTIES COMPILE_OPTIONS "-O2")
+# 设置算法库的编译优化等级为02，优化运算效率
+get_target_property(pyro_algorithm_sources PYRo SOURCES)
+list(FILTER pyro_algorithm_sources INCLUDE REGEX "^Algorithm/")
+set_property(SOURCE ${pyro_algorithm_sources} APPEND PROPERTY COMPILE_OPTIONS -O2)
 
 target_link_libraries(PYRo PUBLIC stm32cubemx dsppp_lib)
 
 if (TARGET SEGGER_RTT)
     target_sources(PYRo PRIVATE
-            Debug/EDT/edt_rtt.c
-            Debug/EDT/edt_scope.c
+            Debug/EDT/edt_rtt.cpp
+            Debug/EDT/edt_scope.cpp
             Debug/EDT/pyro_edt_task.cpp
     )
     target_include_directories(PYRo PUBLIC
