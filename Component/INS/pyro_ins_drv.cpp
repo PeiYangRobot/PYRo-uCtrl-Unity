@@ -35,7 +35,8 @@ status_t ins_drv_t::init(imu_raw_drv &imu, const ins_config_t &config)
     _fused  = nullptr;
     _source = source_t::RAW;
 
-    _raw->init();
+    if (!_raw->init())
+        return PYRO_ERROR;
 
     return start(config);
 }
@@ -130,9 +131,8 @@ bool ins_drv_t::poll_config_response(imu_config_response_t &response)
 
 void ins_drv_t::run_task()
 {
-    if (_source == source_t::RAW)
-    {
-        if (_raw == nullptr || !_raw->init())
+    if (_source == source_t::RAW) {
+        if (_raw == nullptr)
             return;
 
         // 原始类优先使用器件标定得到的重力模长。
@@ -143,9 +143,8 @@ void ins_drv_t::run_task()
                            _config.max_sample_gap_s) != PYRO_OK)
             return;
     }
-    else if (_source == source_t::FUSED)
-    {
-        if (_fused == nullptr || !_fused->init())
+    else if (_source == source_t::FUSED) {
+        if (_fused == nullptr)
             return;
     }
     else

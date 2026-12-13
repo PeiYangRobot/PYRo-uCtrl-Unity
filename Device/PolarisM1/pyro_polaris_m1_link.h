@@ -18,23 +18,20 @@
  * 融合（模块内部已完成）。基类不依赖任何总线头文件，Component 只需包含本文件。
  */
 
-namespace pyro
-{
+namespace pyro {
 
 /** @brief 链路层输出的测量记录：协议解码结果 + 接收时间戳。 */
 using polaris_m1_sample_t = polaris_m1::measurement_t;
 
 /** @brief 配置指令的 8 B 应答（0x81/0x82/0x83）。 */
-struct polaris_m1_response_t
-{
+struct polaris_m1_response_t {
     uint32_t tick{0U};
     uint8_t code{0U};
     uint8_t payload[8]{};
 };
 
 /** @brief PolarisM1 链路层抽象：CAN / UART 各实现一份。 */
-class polaris_m1_link_t
-{
+class polaris_m1_link_t {
   public:
     virtual ~polaris_m1_link_t() = default;
 
@@ -48,8 +45,7 @@ class polaris_m1_link_t
     virtual bool poll(polaris_m1_sample_t &sample) = 0;
 
     /** @brief 非阻塞取一条配置应答；无应答返回 false。 */
-    virtual bool poll_response(polaris_m1_response_t &response)
-    {
+    virtual bool poll_response(polaris_m1_response_t &response) {
         (void)response;
         return false;
     }

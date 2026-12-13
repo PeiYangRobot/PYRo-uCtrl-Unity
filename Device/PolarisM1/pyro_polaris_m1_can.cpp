@@ -80,8 +80,7 @@ status_t polaris_m1_can_t::init()
     return _can.register_rx_msg(&_resp_buffer);
 }
 
-status_t polaris_m1_can_t::send_command(const uint8_t payload[8])
-{
+status_t polaris_m1_can_t::send_command(const uint8_t payload[8]) {
     return _can.send_msg(_base_id + CAN_ID_OFFSET_CMD, payload);
 }
 
@@ -105,15 +104,13 @@ void polaris_m1_can_t::capture_response()
     _resp_head = next;
 }
 
-bool polaris_m1_can_t::poll(polaris_m1_sample_t &sample)
-{
+bool polaris_m1_can_t::poll(polaris_m1_sample_t &sample) {
     capture_response();
 
     bool updated = false;
     std::array<uint8_t, 8> raw{};
 
-    if (_quat_buffer.get_data(raw))
-    {
+    if (_quat_buffer.get_data(raw)) {
         _quat_buffer.mark_read();
         _have_quat = decode_quat(raw.data());
         _quat_tick =
@@ -121,8 +118,7 @@ bool polaris_m1_can_t::poll(polaris_m1_sample_t &sample)
         updated = true;
     }
 
-    if (_acc_buffer.get_data(raw))
-    {
+    if (_acc_buffer.get_data(raw)) {
         _acc_buffer.mark_read();
         decode_axis(raw.data(), _sample.accel,
                     polaris_m1::ACC_MPS2_PER_LSB);
@@ -132,8 +128,7 @@ bool polaris_m1_can_t::poll(polaris_m1_sample_t &sample)
         updated   = true;
     }
 
-    if (_gyro_buffer.get_data(raw))
-    {
+    if (_gyro_buffer.get_data(raw)) {
         _gyro_buffer.mark_read();
         decode_axis(raw.data(), _sample.gyro,
                     polaris_m1::GYRO_RADPS_PER_LSB);

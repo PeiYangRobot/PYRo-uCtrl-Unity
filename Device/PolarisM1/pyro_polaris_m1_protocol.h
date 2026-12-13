@@ -69,8 +69,7 @@ inline bool decode_quat_values(const int16_t raw[4], float quat[4])
     const int16_t x = raw[1];
     const int16_t y = raw[2];
     const int16_t z = raw[3];
-    if (w == 0 && x == 0 && y == 0 && z == 0)
-    {
+    if (w == 0 && x == 0 && y == 0 && z == 0) {
         quat[0] = 1.0f;
         quat[1] = 0.0f;
         quat[2] = 0.0f;
@@ -78,14 +77,14 @@ inline bool decode_quat_values(const int16_t raw[4], float quat[4])
         return false;
     }
 
-    float q[4] = {static_cast<float>(w) / 32767.0f,
-                  static_cast<float>(x) / 32767.0f,
-                  static_cast<float>(y) / 32767.0f,
-                  static_cast<float>(z) / 32767.0f};
+    float q[4];
+    q[0] = static_cast<float>(w) / 32767.0f;
+    q[1] = static_cast<float>(x) / 32767.0f;
+    q[2] = static_cast<float>(y) / 32767.0f;
+    q[3] = static_cast<float>(z) / 32767.0f;
     const float norm = std::sqrt(q[0] * q[0] + q[1] * q[1] + q[2] * q[2] +
                                  q[3] * q[3]);
-    if (!(norm > 0.0f) || !std::isfinite(norm))
-    {
+    if (!(norm > 0.0f) || !std::isfinite(norm)) {
         quat[0] = 1.0f;
         quat[1] = 0.0f;
         quat[2] = 0.0f;
@@ -99,8 +98,7 @@ inline bool decode_quat_values(const int16_t raw[4], float quat[4])
 }
 
 /** @brief 三轴原码 → 物理量。 */
-inline void scale_axis(const int16_t raw[3], float out[3], const float scale)
-{
+inline void scale_axis(const int16_t raw[3], float out[3], const float scale) {
     for (uint8_t i = 0U; i < 3U; ++i)
         out[i] = static_cast<float>(raw[i]) * scale;
 }
@@ -109,8 +107,7 @@ inline void scale_axis(const int16_t raw[3], float out[3], const float scale)
 
 /** @brief 0x01 主被动模式/频率；active_mask 仅 CAN 使用，UART 填 0。 */
 inline void make_mode_cmd(uint8_t cmd[8], const uint8_t mode,
-                          const uint16_t rate_hz, const uint8_t active_mask)
-{
+                          const uint16_t rate_hz, const uint8_t active_mask) {
     cmd[0] = CMD_MODE;
     cmd[1] = mode;
     cmd[2] = static_cast<uint8_t>(rate_hz & 0xFFU);
@@ -122,8 +119,7 @@ inline void make_mode_cmd(uint8_t cmd[8], const uint8_t mode,
 }
 
 /** @brief 0x02 安装方向（1..24）。 */
-inline void make_direction_cmd(uint8_t cmd[8], const uint8_t direction)
-{
+inline void make_direction_cmd(uint8_t cmd[8], const uint8_t direction) {
     cmd[0] = CMD_DIRECTION;
     cmd[1] = direction;
     for (uint8_t i = 2U; i < 8U; ++i)
@@ -131,8 +127,7 @@ inline void make_direction_cmd(uint8_t cmd[8], const uint8_t direction)
 }
 
 /** @brief 0x03 请求测量；mask 仅 CAN 使用，UART 忽略。 */
-inline void make_request_cmd(uint8_t cmd[8], const uint8_t mask)
-{
+inline void make_request_cmd(uint8_t cmd[8], const uint8_t mask) {
     cmd[0] = CMD_REQUEST;
     cmd[1] = mask;
     for (uint8_t i = 2U; i < 8U; ++i)
