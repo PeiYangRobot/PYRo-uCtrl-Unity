@@ -9,7 +9,7 @@
 |---|---|
 | `configure(config)` | 首次初始化，以及运行中统一修改配置 |
 | `reset(bias, sigma)` | 重置全部状态，可指定初始零偏及标准差 |
-| `update(data)` | 接收 `const imu_data_t &`，按时间戳合并处理两路新样本 |
+| `update(data)` | 接收 `const imu_raw_data_t &`，按时间戳合并处理两路新样本 |
 | `get_state()` | 取得姿态、联合误差协方差、零偏、消费帧数、观测可信度及 KF 诊断的值快照 |
 
 配置由 `vqf_eskf_t::config_t` 保存，包含六轴融合参数。更新间隔由输入时间戳决定。
@@ -19,7 +19,7 @@
 ## 基本使用
 
 ```cpp
-#include "imu_base_drv.h"
+#include "pyro_imu_raw_drv.h"
 #include "pyro_algo_vqf_eskf.h"
 
 pyro::vqf_eskf_t attitude;
@@ -31,7 +31,7 @@ pyro::status_t attitude_init()
     return attitude.configure(config);
 }
 
-pyro::status_t attitude_update(const imu_data_t &data)
+pyro::status_t attitude_update(const imu_raw_data_t &data)
 {
     return attitude.update(data);
 }
@@ -41,7 +41,7 @@ pyro::status_t attitude_update(const imu_data_t &data)
 // state.quat / state.bias / state.rest_detected
 ```
 
-`imu_data_t` 及两路样本类型使用本工程 `Component/IMU/imu_base_drv.h` 中的定义。
+`imu_raw_data_t` 及两路样本类型使用本工程 `Component/IMU/pyro_imu_raw_drv.h` 中的定义。
 `gyro_sample_t::Gyro` 使用 rad/s，`acc_sample_t::Accel` 使用 m/s²，两者采用相同的右手坐标系。
 输出 `quat` 按 `[w,x,y,z]` 存储，将传感器系向量旋转到 Z 向上的六轴参考系。
 航向由初始条件确定。零偏和协方差分别使用 rad/s 与 (rad/s)²。
@@ -78,7 +78,7 @@ VQF 在批首通过 `gyro.available()` 和 `acc.available()` 获取有效帧数�
 倒退时间戳或间隔达到 `2^31` tick 的帧返回 `PYRO_PARAM_ERROR`，标记该帧已消费，保留其后的样本。
 设备重启或时间戳计数器被清零后调用 `reset()` 建立新的时间基准。
 
-`imu_data_t::timestamp_tick_s` 是每个 tick 的秒数，通用默认值为 `1e-6`。
+`imu_raw_data_t::timestamp_tick_s` 是每个 tick 的秒数，通用默认值为 `1e-6`。
 IMU_Module 的 LSM6DSV16X 驱动根据数据手册 DS13510 第 9.52 节，在初始化时读取
 有符号 `INTERNAL_FREQ_FINE`，设置
 `timestamp_tick_s = 1 / (46080 * (1 + 0.0013 * FREQ_FINE))`。

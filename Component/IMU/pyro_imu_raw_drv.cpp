@@ -1,9 +1,10 @@
-#include "imu_base_drv.h"
+#include "pyro_imu_raw_drv.h"
+
 #include "main.h" /* HAL_GetTick()：标定超时判据 */
 
 #include <cmath>
 
-imu_base_drv::~imu_base_drv() = default;
+imu_raw_drv::~imu_raw_drv() = default;
 
 /**
  * @brief 陀螺零偏 + 重力模长标定
@@ -16,8 +17,10 @@ imu_base_drv::~imu_base_drv() = default;
  *        单位：Gyro 为 rad/s；Accel 为 m/s²，故静止时 g_norm ≈ 9.80665。
  * @note  超时判据基于真实时间（HAL_GetTick），不是循环次数：见下方常量说明。
  */
-bool imu_base_drv::calibrate() {
-    const uint16_t target = (_data.cfg.calibrate_times > 0U) ? _data.cfg.calibrate_times : 2000U;
+bool imu_raw_drv::calibrate()
+{
+    const uint16_t target =
+        (_data.cfg.calibrate_times > 0U) ? _data.cfg.calibrate_times : 2000U;
     const imu_cali_t previous_cali = _data.cali;
 
     /* 偏置存储在器件原坐标系。驱动的输出契约即为器件坐标系，标定天然读到的
@@ -28,16 +31,16 @@ bool imu_base_drv::calibrate() {
     assume_gyro_point(_data.gyro.available());
     assume_acc_point(_data.acc.available());
 
-    double   sum_gyro[3] = {0.0, 0.0, 0.0};
-    double   sum_norm    = 0.0;
-    uint32_t got_gyro    = 0U;
-    uint32_t got_acc     = 0U;
+    double sum_gyro[3] = {0.0, 0.0, 0.0};
+    double sum_norm    = 0.0;
+    uint32_t got_gyro  = 0U;
+    uint32_t got_acc   = 0U;
 
     /* 停滞与总时长保护（旧实现用"连续无进展的循环次数 5e6"，
      * 而每次循环至少一次 read()（≥1 ms），实际要几十分钟才触发，等于没保护）。
-     *   ① 连续 k_calib_stall_ms 没有任何新样本 → 器件停摆 / 总线不通；
+     *   ① 连续 calib_stall_ms 没有任何新样本 → 器件停摆 / 总线不通；
      *   ② 总时长超过标称耗时的 3 倍 + 500 ms → 器件实际 ODR 与配置不符。 */
-    constexpr uint32_t k_calib_stall_ms = 200U;
+    constexpr uint32_t calib_stall_ms = 200U;
     const uint32_t min_freq_hz = (_data.cfg.acc_freq < _data.cfg.gyro_freq)
                                      ? _data.cfg.acc_freq
                                      : _data.cfg.gyro_freq;
@@ -45,23 +48,29 @@ bool imu_base_drv::calibrate() {
     const uint32_t nominal_ms = 1000U * static_cast<uint32_t>(target) / freq_hz;
     const uint32_t budget_ms  = nominal_ms * 3U + 500U;
     const uint32_t start_ms   = HAL_GetTick();
-    uint32_t       last_progress_ms = start_ms;
+    uint32_t last_progress_ms = start_ms;
 
-    while (got_gyro < static_cast<uint32_t>(target) || got_acc < static_cast<uint32_t>(target)) {
+    while (got_gyro < static_cast<uint32_t>(target) ||
+           got_acc < static_cast<uint32_t>(target))
+    {
         const uint32_t previous_gyro_count = got_gyro;
         const uint32_t previous_acc_count  = got_acc;
         (void)read(); /* 标定不关心返回值，只看两路可用样本数 */
 
         const uint16_t ng = _data.gyro.available();
         const uint16_t na = _data.acc.available();
-        for (uint16_t i = 0U; i < ng && got_gyro < static_cast<uint32_t>(target); ++i) {
+        for (uint16_t i = 0U; i < ng && got_gyro < static_cast<uint32_t>(target);
+             ++i)
+        {
             const gyro_sample_t &s = _data.gyro.at(i); /* 逻辑下标，内部处理回绕 */
             sum_gyro[0] += static_cast<double>(s.Gyro[0]);
             sum_gyro[1] += static_cast<double>(s.Gyro[1]);
             sum_gyro[2] += static_cast<double>(s.Gyro[2]);
             ++got_gyro;
         }
-        for (uint16_t i = 0U; i < na && got_acc < static_cast<uint32_t>(target); ++i) {
+        for (uint16_t i = 0U; i < na && got_acc < static_cast<uint32_t>(target);
+             ++i)
+        {
             const acc_sample_t &s = _data.acc.at(i);
             const double ax = s.Accel[0];
             const double ay = s.Accel[1];
@@ -75,11 +84,13 @@ bool imu_base_drv::calibrate() {
         assume_acc_point(na);
 
         const uint32_t now_ms = HAL_GetTick();
-        if (got_gyro != previous_gyro_count || got_acc != previous_acc_count) {
+        if (got_gyro != previous_gyro_count || got_acc != previous_acc_count)
+        {
             last_progress_ms = now_ms;
         }
-        if ((now_ms - last_progress_ms) > k_calib_stall_ms ||
-            (now_ms - start_ms) > budget_ms) {
+        if ((now_ms - last_progress_ms) > calib_stall_ms ||
+            (now_ms - start_ms) > budget_ms)
+        {
             /* 以实际标定进度检测停滞，覆盖仅一路有数据的情况。 */
             _data.cali = previous_cali;
             return false;

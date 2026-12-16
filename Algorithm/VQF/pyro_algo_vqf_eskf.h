@@ -28,7 +28,7 @@
 #include "pyro_algo_eskf.h"
 #include "pyro_algo_butterworth.h"
 
-struct imu_data_t;
+struct imu_raw_data_t;
 
 namespace pyro
 {
@@ -110,7 +110,7 @@ class vqf_eskf_t
      * consumed_gyr/acc 为本次实际消费前缀，updated_gyr/acc 为最近一次更新时间的前缀长度。
      * 门控/恢复等待返回 WARNING 并继续本批。其他错误终止批次，保留已提交步骤。
      * 加速度帧在处理开始后计入消费量，避免重试时重复推进滤波历史。 */
-    status_t update(const imu_data_t &data);
+    status_t update(const imu_raw_data_t &data);
     /* 填充出参版本：热路径（1 kHz）用它避免把约 200 B 的 state_t 按值返回再拷贝。 */
     void get_state(state_t &out) const;
     /* 按值返回的便捷版本；测试与一次性诊断使用。 */

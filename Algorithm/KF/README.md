@@ -3,7 +3,7 @@
 依赖方向从应用指向算法，四元数模型属于 INS：
 
 ```text
-Component/INS/pyro_ins.h/.cpp
+Component/INS/pyro_ins_drv.h/.cpp
   └─ pyro_ins_attitude.h/.cpp          IMU 预处理、四元数模型、门控、姿态输出
        └─ Algorithm/EKF/pyro_algo_ekf.h   ekf_t<N,Z>：非线性观测适配
             └─ Algorithm/KF/pyro_algo_kf.h/.tpp   kf_t<N,Z>：数值核心
@@ -190,8 +190,10 @@ PYRO_WARNING 拒绝，其他值报告 POLICY_FAILURE。输入/求解失败或无
 
 ## 6. INS 接入与验证
 
-姿态模型在 `Component/INS/pyro_ins_attitude.h/.cpp`。`ins_drv_t` 持有
-`ins_attitude_t`，后者使用通用 `ekf_t<6,3>`，无全局姿态实例。
+姿态模型在 `Component/INS/pyro_ins_attitude.h/.cpp`。原始类 IMU 由 `ins_drv_t`
+持有 `ins_attitude_t`，后者使用 `vqf_eskf_t`（VQF + 误差状态 ESKF），无全局姿态
+实例。融合类 IMU（PolarisM1 等）在模块内部完成姿态融合，`ins_drv_t` 不再运行
+滤波器，只做欧拉角、导航系转换与去重力包装。`ins_drv_t` 已去单例，可多开。
 已移除算法层 QuaternionEKF/pyro_algo_quaternion_ekf 文件和旧全局入口。
 IMU 预处理、四元数积分/归一化、重力观测、渐消、门控、增益调整、零偏限幅和欧拉角输出
 均属于 INS。为保持调参行为，应用显式选择 INVERSE、SIMPLIFIED、不对称化；

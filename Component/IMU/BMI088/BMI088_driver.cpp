@@ -66,7 +66,7 @@ bool read_sample(bmi088_t &device, sensor_t sensor, uint8_t reg, uint8_t *data, 
 } // namespace
 
 bmi088_drv_t::bmi088_drv_t(bmi088_t &device)
-    : imu_base_drv(default_config()), _device(device)
+    : imu_raw_drv(default_config()), _device(device)
 {
     _data.acc.sample = _acc;
     _data.acc.capacity = stream_capacity;

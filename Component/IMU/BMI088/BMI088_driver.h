@@ -1,11 +1,11 @@
 #ifndef BMI088_DRIVER_H
 #define BMI088_DRIVER_H
 
-#include "imu_base_drv.h"
+#include "pyro_imu_raw_drv.h"
 
 class bmi088_t;
 
-class bmi088_drv_t final : public imu_base_drv
+class bmi088_drv_t final : public imu_raw_drv
 {
   public:
     // 使用默认采样配置。自定义参数可在 init() 前通过 read_imu_data().cfg 设置。

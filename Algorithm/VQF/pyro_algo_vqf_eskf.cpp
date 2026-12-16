@@ -1,7 +1,7 @@
 // SPDX-FileCopyrightText: 2021 Daniel Laidig <laidig@control.tu-berlin.de>
 // SPDX-License-Identifier: MIT
 #include "pyro_algo_vqf_eskf.h"
-#include "imu_base_drv.h"
+#include "pyro_imu_raw_drv.h"
 
 #include <algorithm>
 #include <cmath>
@@ -217,7 +217,7 @@ status_t vqf_eskf_t::reset(const vector3_t &bias, float sigma)
     return PYRO_OK;
 }
 
-status_t vqf_eskf_t::update(const imu_data_t &data)
+status_t vqf_eskf_t::update(const imu_raw_data_t &data)
 {
     err_stage = 0U;
     _state.consumed_gyr = 0;
